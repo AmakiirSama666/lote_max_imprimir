@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divisão de Lotes</title>
+    <style>
+        body { font-family: sans-serif; padding: 15px; background-color: #f8f9fa; color: #212529; }
+        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        h2 { text-align: center; color: #0056b3; }
+        
+        .input-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid #eee; }
+        .input-row label { font-weight: bold; flex: 1; }
+        .input-row input { width: 100px; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; font-size: 1rem; }
+        
+        .controles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        button { padding: 15px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .btn-principal { background-color: #007bff; color: white; grid-column: span 2; }
+        .btn-limpar { background-color: #6c757d; color: white; }
+        .btn-imprimir { background-color: #28a745; color: white; }
+        
+        #resultado { margin-top: 20px; }
+        .lote-box { background: #fff; padding: 12px; border-radius: 4px; margin-bottom: 8px; border-left: 6px solid #007bff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .linha { font-family: monospace; font-size: 1.2rem; padding: 3px 0; }
+
+        /* Esconde o que não interessa na impressão */
+        @media print {
+            .card, .controles, h2 { display: none; }
+            #resultado { display: block; width: 100%; }
+            .lote-box { border: 1px solid #000; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Calculador de Lotes</h2>
+    
+    <div class="card" id="entradas">
+        </div>
+
+    <div class="controles">
+        <button class="btn-principal" onclick="gerar()">CALCULAR DIVISÃO</button>
+        <button class="btn-limpar" onclick="limpar()">LIMPAR</button>
+        <button class="btn-imprimir" onclick="window.print()">IMPRIMIR / PDF</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        const lotes = [
+            { id: 'a', nome: 'LOTE A', max: 30 },
+            { id: 'b', nome: 'LOTE B', max: 30 },
+            { id: 'c', nome: 'LOTE C', max: 25 },
+            { id: 'd', nome: 'LOTE D', max: 20 },
+            { id: 'n', nome: 'NORMAL', max: 20 },
+            { id: 'p4', nome: 'ENTRA 5 PG 4', max: 5 },
+            { id: 'pp', nome: 'ENTRA 10 PG P', max: 3 },
+            { id: 'co', nome: 'COPO', max: 100 }
+        ];
+
+        const container = document.getElementById('entradas');
+        lotes.forEach(l => {
+            container.innerHTML += `
+                <div class="input-row">
+                    <label>${l.nome}</label>
+                    <input type="number" id="${l.id}" placeholder="0">
+                </div>
+            `;
+        });
+
+        function gerar() {
+            const res = document.getElementById('resultado');
+            res.innerHTML = '<h3>Resultado:</h3>';
+            
+            lotes.forEach(l => {
+                const total = parseInt(document.getElementById(l.id).value) || 0;
+                if (total > 0) {
+                    let divizao = Math.floor(total / l.max);
+                    let sobra = total % l.max;
+                    let html = `<div class="lote-box"><strong>${l.nome} (Total: ${total})</strong><br>`;
+                    
+                    let cont = 1;
+                    for(let i=0; i < divizao; i++) {
+                        html += `<div class="linha">${cont}. Tirar ${l.max}</div>`;
+                        cont++;
+                    }
+                    if(sobra > 0) {
+                        html += `<div class="linha">${cont}. Tirar ${sobra}</div>`;
+                    }
+                    res.innerHTML += html + `</div>`;
+                }
+            });
+        }
+
+        function limpar() {
+            lotes.forEach(l => document.getElementById(l.id).value = '');
+            document.getElementById('resultado').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
